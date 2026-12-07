@@ -67,3 +67,7 @@ python tools/StudioLock/install_hooks.py
 ## 想直接看「踩坑 → 规则」的样子
 
 读 [`AGENTS.md`](AGENTS.md) 的「交付前硬约束」一节：每一条都是一次真实返工之后补上的，括号里写着日期和当时的错。
+
+## 许可证
+
+[MIT](LICENSE)
