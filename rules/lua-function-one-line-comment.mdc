@@ -1,0 +1,40 @@
+---
+description: Lua/Luau 函数上方补充一句清晰注释，说明该函数做什么
+globs: "**/*.luau,**/*.lua"
+alwaysApply: false
+---
+
+# 函数一句注释
+
+> **与团队规范关系**：工程团队基线规则（如 `roblox-agent-rules`）对 System/ToolSystem/Manager 要求块注释 + `@param`/`@return`；本条适用于 **GUI、ToolBasic 及简单辅助函数**，用一句 `--` 说明职责即可。
+
+新增或修改 **函数**（含 `local function` 与 `module` 对外 API）时，在函数定义**紧上方**写 **一句** 中文注释，说明「这个函数做什么」。
+
+## 要求
+
+- **一句**：不拆成多段，不写实现细节逐步解释。
+- **清晰**：读注释即可知道职责，不必打开函数体。
+- **动词开头**：如「读取…」「判断…」「将…还回背包」。
+- **local 辅助函数同样要注释**；仅 1～2 行的 trivial getter 可省略。
+
+## 示例
+
+```lua
+-- 判断材料池是否还能再容纳 addCount 个单位。
+local function canAddMaterialCount(_plr: Player, addCount: number): boolean
+```
+
+```lua
+-- 向槽位放入 1 个材料（扣堆叠、写快照；三槽满则触发判定）。
+function module.PutItem(_plr: Player, slotIndex: number, onlyID: number): Result
+```
+
+## 与 Type 文件的关系
+
+- 实现文件（如 `SystemDecrypt.luau`）：用 `--` 一句注释。
+- `Interface/*-Type.luau`：可保留 `@param` / `@return`；首行功能说明仍保持一句。
+
+## 不必注释
+
+- 模块文件头 `-- Author`、职责块说明。
+- 纯常量、类型别名、无逻辑的 table 配置。

@@ -1,0 +1,49 @@
+---
+description: Lua/Luau 写法规范 - 避免 continue 与 goto
+globs: "**/*.{lua,luau}"
+alwaysApply: true
+---
+
+# Lua/Luau 写法规范
+
+**禁止使用**：
+- `continue`（Luau 的循环跳过关键字）
+- `goto` 及 `::` 标签（如 `::label::`）
+
+## 替代方式
+
+### 代替 continue
+
+用 `if` 包裹需要执行的逻辑，或将循环拆成函数用 `return` 提前退出：
+
+```lua
+-- ❌ 避免
+for i, v in ipairs(list) do
+    if not valid(v) then continue end
+    doSomething(v)
+end
+
+-- ✅ 推荐
+for i, v in ipairs(list) do
+    if valid(v) then
+        doSomething(v)
+    end
+end
+```
+
+### 代替 goto / ::
+
+用函数、标志变量或结构化的 if/else 控制流程：
+
+```lua
+-- ❌ 避免
+::retry::
+local ok, err = trySomething()
+if not ok then goto retry end
+
+-- ✅ 推荐
+local ok, err
+repeat
+    ok, err = trySomething()
+until ok
+```

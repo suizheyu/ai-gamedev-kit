@@ -1,0 +1,65 @@
+---
+alwaysApply: true
+description: UI 动效设计原则 - 动效目的、频率与复杂度、必要性检查、复用与打断、镜头与模型特效归属、高频覆盖检查、结合 UI 设计动效
+---
+
+# UI 动效设计规则
+
+动效是**信息与状态的视觉语言**，解决：空间与时间连续性、注意力引导、反馈闭环。
+
+## 动效目的原则
+
+新增动效前明确目的，至少占其一：
+- **衔接过渡**：减少突兀感（如 FloatUpOpen/Close、PopUp/PopBack）
+- **品质感**：层次、缓动、节奏（如 TalkOptionArrow 的 popStagger + lineExtend）
+- **操作反馈**：传达选中、拿起、可点击（如 ApplyItemClickScale、PlayIconSwitchAnimation）
+
+## 频率与复杂度
+
+**交互越频繁，动效越要克制。**
+
+| 频率 | 时长 | 建议 |
+|------|------|------|
+| 高（物品格点击、工具栏切换、E 交互） | 0.08–0.2s | 轻量、快速、可重复 |
+| 中（打开背包、对话选项悬停） | 0.2–0.35s | 适中、有层次 |
+| 低（首次打开界面、获得稀有奖励） | 0.3–0.5s | 可复杂、可强调 |
+
+## 必要性检查
+
+新增动效前能回答：
+1. **去掉会怎样？** 用户会困惑 → 必要；只是「没那么好看」→ 可简化
+2. **是否传达新信息？** 状态变化（选中、拿起、完成）→ 必要；纯装饰 → 谨慎
+3. **是否与已有重复？** 同一场景多个类似动效 → 合并或统一
+
+## 复用与实现
+
+- **复用优先**：优先使用 `ReplicatedFirst/AllSideCode/ToolSystem/UIanima.luau` 已有 API
+- **业务内聚**：仅在无通用方案时自实现（如 TalkOptionArrow 在 SystemTalk 内）
+- **缓动统一**：Quad Out、Back Out 等，与项目现有风格一致
+
+## 镜头与模型特效模块归属
+
+| 特效类型 | 模块 | 路径 |
+|----------|------|------|
+| 镜头（运镜、震动、切镜） | CameraModule | `ToolBasic/CameraModule/` |
+| 模型可见性（透明度、淡入淡出、阴影） | VisibleMgr | `ToolBasic/VisibleMgr.luau` |
+| 模型表现（拖尾、浮动、高光） | ItemEffect | `ToolSystem/ItemEffect.luau` |
+| 粒子/命中特效 | FXUtil | `ToolSystem/FXUtil.luau` |
+| 骨骼/过场动画 | AnimationModule | `ToolSystem/AnimationModule/` |
+
+新增镜头动效 → CameraModule；新增模型透明度/淡入淡出 → VisibleMgr；新增拖尾/浮动/高光 → ItemEffect。
+
+## 时长与打断
+
+- 高频 0.08–0.2s，中频 0.2–0.35s，低频可到 0.5s
+- **重复触发**：需支持 cancel/恢复，避免状态错乱（如 SlideInFrom、PlayIconSwitchAnimation 的 cancel 逻辑）
+
+## 实现约束（UI 实录）
+
+- **风格决定性格**：贴纸风弹跳、错峰；光泽风用换图加文字下沉做按压，入场分拍，配数值滚动。
+- **动效缩放用独立的 `AnimScale`（UIScale）**，不要和 `AddListen` 的按压缩放共用；同一节点的同一属性只交给一个 Tween。
+- **缩放中心是 `AnchorPoint`**：缩放目标的锚点改成 (0.5, 0.5) 并补偿位置。
+- **页签或状态切换**：两种状态的子节点结构一致，按相对路径整套写回属性快照；不要记录 `GuiObject.Transparency`。
+- **按下态抬起**：用一个全局 `InputEnded` 统一复原，不在列表的每一行各挂监听。
+- **已有按压缩放的地方不再叠加动效**；奖励类表现等服务端返回成功后再播。
+- 详见 DevKit skill `roblox-ui-style` 的 `reference/motion.md`。

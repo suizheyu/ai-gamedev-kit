@@ -1,0 +1,87 @@
+---
+description: 命名缩写按「总长与词长」取舍，可读优先，避免无脑截短
+alwaysApply: true
+---
+
+# 命名与缩写规范
+
+命名以 **可读、一致、总长度可控** 为目标；缩写服务于 **整条标识符**，不是把每个音节都砍掉。
+
+## 何时缩写
+
+| 情况 | 建议 |
+|------|------|
+| **整条名字很长**（类型、模块别名、超长局部名） | 用短别名承载整体语义，例如 `ConfigInstance` → **`cfg`**（或项目内既定别名如 `CfgFind`）。 |
+| **片段少但单个词很长** | 只对 **长的那一截** 缩写，例如 `Defender` → **`Def`**，用于冗长函数/变量名中时合理。 |
+| **高频重复的冗长前缀/后缀组合** | 在局部上下文用一致缩写（如 `cfg`、`attr`、`equip`）。 |
+
+## 何时不必缩写（保持全写或可辨缩写）
+
+| 情况 | 建议 |
+|------|------|
+| **函数名由各段 4～6 字母左右的词组成**，总长尚可接受 | **不要为了「每个词都缩写」而去缩写**；总长过长时收成 **较少完整词**，例如 ~~`ApplyBuffsFromSkillForDefenderModel`~~ → `ApplySkillBuffsToDefender`（语义：对受击模型施加技能侧 Buff）；**不要**压成无法理解的首字母串。 |
+| **`XxxId`、`userId`、`raceId`、`skillId`** 一类 | **禁止**改成 `rId`、`sId` 等——省字极少、语义陡降；**保留 `RaceId`、`SkillId` 等写法**。 |
+| **对外 API、模块 export、跨文件约定的名字** | 优先 **可读英文名**；仅在总长明显过长时按上表节选缩写。 |
+
+## 常用缩写（仅作参考，按需使用）
+
+| 全写 | 缩写 | 说明 |
+|------|------|------|
+| configuration / config | cfg | 整模块或大块配置上下文 |
+| current | cur | 局部当前项 |
+| selected | sel | 局部选中项 |
+| temporary / template | tmp | 临时模板实例 |
+| container | ctr | 容器 |
+| attribute | attr | 属性 |
+| Defender（在很长复合名内） | Def | **仅在与 Attack/Caster 等连用且名字仍偏长时** |
+| viewport | vp | UI 视口帧 |
+| equipment | equip | 装备语义保留 |
+
+动词类 `Update`、`Refresh`、`Apply`：**函数名前缀可保留完整动词**，不要为了「缩写」砍掉动作语义。
+
+## 原则小结
+
+1. **按「整条标识符的长度与重复度」决定缩不缩写**，不按「字典式每个词都必须短」。
+2. **缩写要有稳定含义**：`cfg`、`Def` OK；无共识的字母糊（如把 `RaceId` 写成 `rId`）不推荐。
+3. **同一文件内**：同一概念只对应一种写法（缩写或全称二选一）。
+4. **命名精简 ≠ 极简**：可读性不够的「更短」属于差命名。
+
+```lua
+-- 局部：长类型用短别名
+local cfg = ConfigInstance.skillConf
+
+-- 合理：后缀 Id 保留可读性
+local raceId = CfgFind.GetHumanRaceCfg(humanRace)
+local skillId = baseSkill.skillID
+
+-- 避免：为短词再截一层
+local rId = ...  -- 不推荐
+
+-- API 层级：短语清晰优于全局缩写
+function ApplySkillBuffsToDefender(...) end  -- 总长控制后的 API 名示例；局部仍可用 `defModel` 等
+```
+
+## API 动词前缀
+
+对外函数名须准确描述**做什么**；前缀语义与本文件「缩写原则」互补，不冲突。
+
+| 前缀 | 用途 | 示例 |
+|------|------|------|
+| `Get` / `Find` | 查询，有返回值 | `GetBagSize`, `FindItemById` |
+| `Set` / `Update` | 修改已有数据 | `SetMaxSize`, `UpdateEquip` |
+| `Add` / `Remove` | 增删集合元素 | `AddItem`, `RemovePet` |
+| `Is` / `Has` / `Can` | 返回布尔值 | `IsFullBag`, `HasEnoughCoin` |
+| `On` | 事件回调处理 | `OnPlayerAdded`, `OnItemUsed` |
+| `Init` | 模块初始化，只调用一次 | `Init` |
+
+- **模块文件名与内部模块名一致**：`SystemBag.luau` → `local SystemBag = {}`（详见 `roblox-module-design`）。
+- 公开 API **禁止**把业务触发来源或实现细节写进名字。
+
+```lua
+-- ❌ 带触发来源、难复用
+SystemBag.KillEnemyPutInBag(player, itemId)
+
+-- ✅ 语义自解释
+SystemBag.AddItem(player, itemId, count)
+SystemBag.IsItemExist(player, itemId)
+```
