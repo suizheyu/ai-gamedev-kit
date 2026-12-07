@@ -39,7 +39,7 @@
 | [`tools/HeredocGuard/`](tools/HeredocGuard/) | 钩子：拦截 AI 用 heredoc 内联长脚本（两层转义写坏文件还显示成功） |
 | [`tools/StudioLaunchGuard/`](tools/StudioLaunchGuard/) | 钩子：拦截 AI 唤起 Roblox Studio（Windows 上会关掉所有 Studio 重启） |
 | [`tools/StudioLock/`](tools/StudioLock/) | 多条 Agent 线共用一个 Studio：Play / Edit 占用锁、排队、待测清单 |
-| [`tools/StudioMcpCli/`](tools/StudioMcpCli/) | 命令行直连 Roblox Studio MCP：执行 Luau、开停 Play、模拟输入 |
+| [`tools/StudioMcpCli/`](tools/StudioMcpCli/) | 命令行直连 Roblox Studio MCP：执行 Luau、开停 Play、模拟输入。完整的可运行示例（一条命令跑测 + 报告 + 演示动图）见 [roblox-agent-playtest](https://github.com/suizheyu/roblox-agent-playtest) |
 | [`rules/`](rules/) | 通用编码与协作习惯（Cursor `.mdc` 格式） |
 | [`skills/perf-hotpath-review/`](skills/perf-hotpath-review/) | 热路径性能审查方法：规模门禁、链路、通病 / 通法 / 专项、分批落地 |
 | [`docs/`](docs/) | 方法论与统计数据 |
