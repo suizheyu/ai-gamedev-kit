@@ -27,7 +27,7 @@
 累计 1595 条踩坑记录（去重 922 条）。统计下来的结论是：**只写进文档的坑会复发，落进工具的坑不再出现。** 所以能写成检查的一律做成钩子，只有需要判断的才写成文字规则。详见 [`docs/方法论-踩坑变工具.md`](docs/方法论-踩坑变工具.md)。
 
 **4. 按难度分配模型**
-强模型做方案和总控，中档模型做验收审查，轻量模型做只读检索；子 Agent 不开 Play、不提交，Play 实测由主 Agent 汇总后统一跑一局。
+只按两件事分活：做错了代价多大、结果能不能用机器核对。拍板、找根因、验收审查给强模型；按清单替换、跑脚本收结果给轻量模型；中档模型在我 7 周的记录里并不省（子 Agent 单次 token 中位数 158 万，强模型 72 万），不再派活。子 Agent 不开 Play、不提交，Play 实测由主 Agent 汇总后统一跑一局。分工表和数据见 [`docs/模型分工.md`](docs/模型分工.md)。
 
 ## 目录
 
@@ -40,6 +40,7 @@
 | [`tools/StudioLaunchGuard/`](tools/StudioLaunchGuard/) | 钩子：拦截 AI 唤起 Roblox Studio（Windows 上会关掉所有 Studio 重启） |
 | [`tools/StudioLock/`](tools/StudioLock/) | 多条 Agent 线共用一个 Studio：Play / Edit 占用锁、排队、待测清单 |
 | [`tools/StudioMcpCli/`](tools/StudioMcpCli/) | 命令行直连 Roblox Studio MCP：执行 Luau、开停 Play、模拟输入。完整的可运行示例（一条命令跑测 + 报告 + 演示动图）见 [roblox-agent-playtest](https://github.com/suizheyu/roblox-agent-playtest) |
+| [`tools/UsageStats/`](tools/UsageStats/) | 统计本机 Claude Code 会话里主会话 / 子 Agent 各用了哪个模型、多少 token |
 | [`rules/`](rules/) | 通用编码与协作习惯（Cursor `.mdc` 格式） |
 | [`skills/perf-hotpath-review/`](skills/perf-hotpath-review/) | 热路径性能审查方法：规模门禁、链路、通病 / 通法 / 专项、分批落地 |
 | [`docs/`](docs/) | 方法论与统计数据 |
